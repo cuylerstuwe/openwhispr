@@ -1488,10 +1488,21 @@ export interface ReferralItem {
   first_payment_at: string | null;
 }
 
+export interface HeadsetButtonState {
+  phase: "idle" | "listening" | "repeat" | "confirm" | "saving";
+  bound: string;
+  candidate: string;
+  notice: string;
+}
+
 declare global {
   interface Window {
     commitHeldSpaceDeletes?: () => Promise<void>;
     electronAPI: {
+      headsetButtonAction: (
+        action: "status" | "learn" | "cancel" | "clear" | "use"
+      ) => Promise<HeadsetButtonState>;
+      onHeadsetButtonChanged: (callback: (state: HeadsetButtonState) => void) => () => void;
       // Basic window operations
       setOnboardingWindowMode?: (mode: "compact" | "expanded" | "restore") => Promise<boolean>;
       setOnboardingActive?: (active: boolean) => Promise<boolean>;

@@ -278,6 +278,14 @@ class TrayManager {
             ? this.windowManager?.sendStopDictation()
             : this.windowManager?.sendStartDictation(),
       },
+      ...(process.platform === "win32"
+        ? [
+            {
+              label: "Headset button settings…",
+              click: () => this.windowManager?.openSettings("hotkeys"),
+            },
+          ]
+        : []),
       {
         label: i18nMain.t("app.commandMenu.askAssistant"),
         click: () => this.windowManager?.sendOpenAssistantPanel(),

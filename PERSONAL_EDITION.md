@@ -1,8 +1,10 @@
 # Whispr Personal for Windows
 
-This personal desktop variant is based on cuylerstuwe/openwhispr at ed28e3cc22a4f831abd5cf7c31f4ea275fb76d3c. It retains the original MIT license and attribution. The Windows executable and install directory remain OpenWhispr so the existing installation and profile upgrade in place; the UI says Whispr Personal and the version is 1.11.1-personal.2.
+This personal desktop variant is based on cuylerstuwe/openwhispr at ed28e3cc22a4f831abd5cf7c31f4ea275fb76d3c. It retains the original MIT license and attribution. The Windows executable and install directory remain OpenWhispr so the existing installation and profile upgrade in place; the UI says Whispr Personal and the version is 1.11.1-personal.3.
 
 ## Personal behavior
+
+- On Windows, open the tray menu and choose **Headset button settings…**. Select **Learn headset button**, press the same headset button twice about a second apart, then select **Use this button**. A single press starts dictation and the next finishes it. **Forget button** removes the binding. The listener observes the device's media and call controls, so their Windows or headset actions can still run. When a headset supplies only an unlabelled call-control pulse, other call events can generate the same signal. The binding is saved locally with the other settings.
 
 - No company login, account bootstrap, subscription/quota polling, checkout, referral offers, or sidebar promotions.
 - Company cloud modes, cloud backup, sync, analytics uploads, leaderboards, and activation telemetry are disabled. The sync implementation and authentication client have been removed from the desktop runtime.

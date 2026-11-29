@@ -114,6 +114,7 @@ import ToneStyleSection from "./settings/ToneStyleSection";
 import { UploadTranscriptionPanel } from "./settings/UploadSettings";
 import { ActivationModeSelector } from "./ui/ActivationModeSelector";
 import { HotkeyListInput } from "./ui/HotkeyListInput";
+import HeadsetButtonSettings from "./settings/HeadsetButtonSettings";
 import LanguageSelector from "./ui/LanguageSelector";
 import LinuxPttSetupInfo from "./ui/LinuxPttSetupInfo";
 import PromptStudio from "./ui/PromptStudio";
@@ -2795,6 +2796,11 @@ EOF`,
                   />
                 </SettingsPanelRow>
 
+                {getCachedPlatform() === "win32" && (
+                  <SettingsPanelRow>
+                    <HeadsetButtonSettings />
+                  </SettingsPanelRow>
+                )}
                 {(!isUsingNativeShortcut || getCachedPlatform() === "linux") && (
                   <SettingsPanelRow>
                     <div className="flex items-center justify-between gap-3">

@@ -315,6 +315,11 @@ function verifyUnpackedBinaries(context) {
 // ---------------------------------------------------------------------------
 
 exports.default = async function (context) {
+  if (context.electronPlatformName === "win32") {
+    require("./build-windows-headset-buttons").buildHeadsetButtons(
+      path.join(resolveResourcesDir(context), "bin", "windows-headset-buttons.exe")
+    );
+  }
   stripOnnxruntimeBinaries(context);
   wrapLinuxBinary(context);
   verifyMeetingAecHelper(context);

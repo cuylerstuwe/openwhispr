@@ -63,6 +63,11 @@ const registerListener = (channel, handlerFactory) => {
 };
 
 contextBridge.exposeInMainWorld("electronAPI", {
+  headsetButtonAction: (action) => ipcRenderer.invoke("headset-button-action", action),
+  onHeadsetButtonChanged: registerListener(
+    "headset-button-changed",
+    (callback) => (_event, state) => callback(state)
+  ),
   bootstrapPersonalConfiguration: (current) =>
     ipcRenderer.sendSync("personal-configuration-bootstrap", current),
   patchPersonalConfiguration: (change) => ipcRenderer.send("personal-configuration-patch", change),

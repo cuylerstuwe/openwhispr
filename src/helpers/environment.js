@@ -35,6 +35,7 @@ const PERSISTED_KEYS = [
   "LLAMA_GPU_BACKEND",
   "LLAMA_VULKAN_ENABLED",
   "DICTATION_KEY",
+  "HEADSET_DICTATION_BUTTON",
   "VOICE_AGENT_KEY",
   "TRANSLATION_KEY",
   "MEETING_KEY",
@@ -381,6 +382,21 @@ class EnvironmentManager {
 
   getDictationKey() {
     return this._getKey("DICTATION_KEY");
+  }
+
+  getHeadsetButton() {
+    return this._getKey("HEADSET_DICTATION_BUTTON");
+  }
+
+  async saveHeadsetButton(binding) {
+    const previous = this.getHeadsetButton();
+    this._saveKey("HEADSET_DICTATION_BUTTON", binding);
+    try {
+      await this.saveAllKeysToEnvFile();
+    } catch (error) {
+      this._saveKey("HEADSET_DICTATION_BUTTON", previous);
+      throw error;
+    }
   }
 
   saveDictationKey(key) {

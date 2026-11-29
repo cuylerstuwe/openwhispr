@@ -173,6 +173,15 @@ function tryCompile() {
 
 async function main() {
   ensureDir(outputDir);
+  // The Windows development entry points prepare native shortcut helpers here.
+  const headsetSource = path.join(projectRoot, "resources", "windows-headset-buttons.cs");
+  const headsetBinary = path.join(outputDir, "windows-headset-buttons.exe");
+  if (
+    !fs.existsSync(headsetBinary) ||
+    fs.statSync(headsetSource).mtimeMs > fs.statSync(headsetBinary).mtimeMs
+  ) {
+    require("./build-windows-headset-buttons").buildHeadsetButtons(headsetBinary);
+  }
 
   // Check if rebuild is needed
   if (isBinaryUpToDate()) {

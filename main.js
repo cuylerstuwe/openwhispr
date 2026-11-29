@@ -234,6 +234,7 @@ let debugLogger = null;
 let environmentManager = null;
 let windowManager = null;
 let hotkeyManager = null;
+let headsetButton = null;
 let databaseManager = null;
 let clipboardManager = null;
 let connectorManager = null;
@@ -389,6 +390,24 @@ function initializeCoreManagers() {
   const { createConnectors } = require("./src/helpers/connectors/createConnectors");
   const { runOAuthLoopbackFlow, OAuthFlowError } = require("./src/helpers/oauthLoopbackFlow");
   const { broadcastToWindows } = require("./src/helpers/windowBroadcast");
+  if (process.platform === "win32") {
+    const { HeadsetButton } = require("./src/helpers/headsetButton");
+    headsetButton = new HeadsetButton({
+      binary: path.join(
+        app.isPackaged ? process.resourcesPath : path.join(__dirname, "resources"),
+        "bin",
+        "windows-headset-buttons.exe"
+      ),
+      binding: environmentManager.getHeadsetButton(),
+      save: (binding) => environmentManager.saveHeadsetButton(binding),
+      toggle: () => {
+        if (isLiveWindow(windowManager.mainWindow)) windowManager.sendToggleDictation();
+      },
+      changed: (state) => broadcastToWindows("headset-button-changed", state),
+    });
+    ipcMain.handle("headset-button-action", (_event, action) => headsetButton.action(action));
+    headsetButton.start();
+  }
   const { connectorAccountIdFrom } = require("./src/helpers/connectors/connectorIpc");
   // The same account receipts are filed under (ipcHandlers' getAccountScope):
   // the one bound to the credential in use. databaseManager's scope doesn't
@@ -1811,6 +1830,7 @@ function performSyncTeardown() {
   }
   if (globeKeyManager) globeKeyManager.stop();
   if (windowsKeyManager) windowsKeyManager.stop();
+  headsetButton?.stop();
   if (linuxKeyManager) linuxKeyManager.stop();
   if (meetingDetectionEngine) meetingDetectionEngine.stop();
   if (googleCalendarManager) googleCalendarManager.stop();
