@@ -1,6 +1,6 @@
 # Whispr Personal for Windows
 
-This personal desktop variant is based on cuylerstuwe/openwhispr at ed28e3cc22a4f831abd5cf7c31f4ea275fb76d3c. It retains the original MIT license and attribution. The Windows executable and install directory remain OpenWhispr so the existing installation and profile upgrade in place; the UI says Whispr Personal and the version is 1.11.1-personal.3.
+This personal desktop variant is based on cuylerstuwe/openwhispr at ed28e3cc22a4f831abd5cf7c31f4ea275fb76d3c. It retains the original MIT license and attribution. The Windows executable and install directory remain OpenWhispr so the existing installation and profile upgrade in place; the UI says Whispr Personal and the version is 1.11.1-personal.4.
 
 ## Personal behavior
 

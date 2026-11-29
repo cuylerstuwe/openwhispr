@@ -98,9 +98,13 @@ internal sealed class HeadsetButtons : NativeWindow, IDisposable
                 Marshal.ReadInt32(raw) != 2) return;
             IntPtr handle = Marshal.ReadIntPtr(raw, 8);
             Device device;
-            if (!devices.TryGetValue(handle, out device))
-                devices[handle] = device = Device.Open(handle);
-            if (device == null) return;
+            if (!devices.TryGetValue(handle, out device)) {
+                // Windows can deliver input before the descriptor is available on reconnect.
+                // Retry on the next report rather than caching a failed open until restart.
+                device = Device.Open(handle);
+                if (device == null) return;
+                devices.Add(handle, device);
+            }
             int start = (int)HeaderSize + 8;
             int reportSize = Marshal.ReadInt32(raw, start - 8);
             int reports = Marshal.ReadInt32(raw, start - 4);

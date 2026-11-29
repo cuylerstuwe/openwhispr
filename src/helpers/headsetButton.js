@@ -33,7 +33,7 @@ class ButtonReports {
     this.devices = new Map();
   }
 
-  consume(line) {
+  consume(line, savedPulse = "") {
     const [type, handle, collection, state] = line.split(" ");
     if (type === "device") {
       this.devices.delete(handle);
@@ -43,16 +43,30 @@ class ButtonReports {
     if (type !== "state" || !collection || !state) return [];
     if (!this.devices.has(handle)) this.devices.set(handle, { readyAt: 0, reports: new Map() });
     const device = this.devices.get(handle);
-    const last = device.reports.get(collection) || { active: [], named: false };
+    const last = device.reports.get(collection) || { active: [], named: false, releaseUntil: 0 };
     const active = state.split(",").filter((v) => /^000[bc]:[a-f0-9]{4}$/.test(v));
+    const nonzero = state !== "zero";
+    const release = state === "zero" && last.nonzero;
+    const releaseUntil = release ? this.now() + 350 : last.releaseUntil;
     device.reports.set(collection, {
       active,
       named: last.named || active.length > 0 || state === "other",
+      nonzero,
+      releaseUntil,
     });
     if (this.now() < device.readyAt) return [];
     const pressed = active.filter((v) => !last.active.includes(v));
-    // Never interpret the release of a named button as a second press.
-    if (state === "zero" && !last.named && /:000b:0005:[a-f0-9]{2}$/.test(collection))
+    // A release (and its burst of duplicate status reports) is not a tap.
+    // Later standalone pulses can drive an explicitly learned binding again.
+    // Keep learning conservative on interfaces already known to send named controls.
+    const acceptsPulse = !last.named || savedPulse === collection + "/pulse";
+    if (
+      state === "zero" &&
+      !release &&
+      this.now() >= releaseUntil &&
+      acceptsPulse &&
+      /:000b:0005:[a-f0-9]{2}$/.test(collection)
+    )
       pressed.push("pulse");
     return pressed.map((v) => collection + "/" + v).filter((v) => bindingPattern.test(v));
   }
@@ -110,7 +124,7 @@ class HeadsetButton {
   }
 
   report(line) {
-    const presses = this.reports.consume(line);
+    const presses = this.reports.consume(line, this.phase === "idle" ? this.binding : "");
     if (!presses.length || this.now() < this.ignoreUntil) return;
     if (this.phase === "listening" || this.phase === "repeat") {
       if (presses.length !== 1) return;

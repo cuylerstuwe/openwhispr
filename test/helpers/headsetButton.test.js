@@ -26,6 +26,23 @@ test("only an otherwise empty telephony headset report qualifies for pulse learn
   assert.deepEqual(r.consume(state("1234:5678:000b:0001:02", "zero")), []);
 });
 
+test("an explicitly bound pulse recovers after a named button or status, without firing on its release", () => {
+  let now = 2000;
+  const decoder = new ButtonReports(() => now);
+  const bound = call + "/pulse";
+  for (const nonzero of ["000b:0020", "other"]) {
+    decoder.consume(state(call, nonzero), bound);
+    now += 1500; // even a long-held named control cannot trigger on release
+    assert.deepEqual(decoder.consume(state(call, "zero"), bound), []);
+    now += 50;
+    assert.deepEqual(decoder.consume(state(call, "zero"), bound), []);
+    now += 800;
+    assert.deepEqual(decoder.consume(state(call, "zero")), []); // generic learning stays conservative
+    assert.deepEqual(decoder.consume(state(call, "zero"), media + "/pulse"), []);
+    assert.deepEqual(decoder.consume(state(call, "zero"), bound), [bound]);
+  }
+});
+
 test("reconnect ignores initial status while devices and report IDs keep separate state", () => {
   let time = 2000;
   const r = new ButtonReports(() => time);
